@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriKid — Login</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .splash-bg {
+    position: absolute; inset: 0; overflow: hidden; background: #fbfbfa;
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(10px); }
+  .blob.a { top: -60px; left: -80px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(34,150,90,0.35), transparent 70%); }
+  .blob.b { top: 160px; right: -100px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(230,140,70,0.3), transparent 70%); }
+  .splash-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px; }
+  .logo-badge { width: 110px; height: 110px; border-radius: 28px; background: #fff; box-shadow: 0 20px 40px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; }
+  .splash-title { font-size: 26px; font-weight: 700; color: var(--green); text-align: center; margin-top: 20px; }
+  .splash-sub { font-size: 13.5px; color: var(--ink-soft); margin-top: 10px; line-height: 1.5; text-align: center; }
+  .splash-actions { margin-top: 40px; width: 280px; }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="splash-bg">
+      <div class="blob a"></div>
+      <div class="blob b"></div>
+      <div class="splash-body">
+        <div class="logo-badge">
+          <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+            <path d="M30 14c-11 0-19 8-19 19s8 19 19 19 19-8 19-19c0-8-4-14-9-17" fill="#a8d5b5"/>
+            <circle cx="30" cy="33" r="17" fill="#c3e0a8"/>
+            <circle cx="24" cy="30" r="2.4" fill="#2d4a2f"/>
+            <circle cx="36" cy="30" r="2.4" fill="#2d4a2f"/>
+            <path d="M23 38c2.5 3 11.5 3 14 0" stroke="#2d4a2f" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M30 14c0-4 3-7 6-8" stroke="#4c7a3f" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <div class="splash-title">NutriKid</div>
+        <div class="splash-sub">Optimasi Gizi untuk Masa Depan<br/>Si Kecil</div>
+        <div class="splash-actions">
+          <button class="btn" id="btnParent">Masuk sebagai Orang Tua</button>
+          <button class="btn outline" style="margin-top:14px" id="btnExpert">Masuk sebagai Ahli Gizi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("btnParent").addEventListener("click", () => { window.location.href = "profil.html"; });
+    document.getElementById("btnExpert").addEventListener("click", () => { window.location.href = "profil.html"; });
+  </script>
+</body>
+</html>

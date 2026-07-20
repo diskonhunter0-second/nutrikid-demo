@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriKid — Analisis Gizi (MADM)</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .edit-scroll { overflow-x: auto; margin-top: 10px; }
+  .edit-table { border-collapse: collapse; font-size: 10.5px; min-width: 480px; }
+  .edit-table th { text-align: center; font-weight: 700; color: var(--ink-faint); padding: 4px 3px; white-space: nowrap; }
+  .edit-table td { padding: 3px; }
+  .edit-table input[type="number"] { width: 46px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 2px; font-size: 10.5px; text-align: center; }
+  .edit-table input[type="text"] { width: 108px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font-size: 11px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="status-bar"><span>9:41</span><span style="letter-spacing:1px">•••</span></div>
+
+          <div style="padding:2px 20px 0;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar"></div>
+              <span style="font-size:19px; font-weight:800;">NutriKid</span>
+            </div>
+
+            <div style="font-size:20px; font-weight:800; margin-top:16px;">Analisis Gizi</div>
+            <div style="font-size:12.5px; color:var(--ink-soft); margin-top:4px; line-height:1.4;">
+              Komparasi kualitas nutrisi berbasis algoritma MADM (SAW &amp; WP) — mesin hitung berjalan nyata dari data di bawah.
+            </div>
+
+            <div class="card bordered">
+              <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">Profil Nutrisi (7 Kriteria)</div>
+              <svg id="radar" width="310" height="260" viewBox="0 0 310 260"></svg>
+              <div style="display:flex; gap:18px; justify-content:center; margin-top:4px;">
+                <div style="display:flex; align-items:center; gap:6px;"><div style="width:10px;height:10px;border-radius:50%;background:var(--green);"></div><span style="font-size:11.5px; color:var(--ink-soft);" id="legendBest">Terbaik</span></div>
+                <div style="display:flex; align-items:center; gap:6px;"><div style="width:10px;height:10px;border-radius:50%;background:var(--amber);"></div><span style="font-size:11.5px; color:var(--ink-soft);" id="legendWorst">Terendah</span></div>
+              </div>
+            </div>
+
+            <div class="card tint-green" style="display:flex; gap:10px;">
+              <div style="width:26px; height:26px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">🤖</div>
+              <div>
+                <div style="font-size:11.5px; font-weight:800; color:var(--green-deep);">AI Insight</div>
+                <div style="font-size:11.5px; color:#2f4a3a; line-height:1.45; margin-top:3px;" id="insightText">Menghitung...</div>
+              </div>
+            </div>
+
+            <div class="card bordered">
+              <div style="font-size:13.5px; font-weight:800;">Skor Kalkulasi MADM</div>
+              <div style="font-size:11px; color:var(--ink-faint); margin-top:3px; margin-bottom:10px;">Metode Simple Additive Weighting (SAW) &amp; Weighted Product (WP)</div>
+              <table class="madm-table" style="width:100%;">
+                <thead><tr><th style="width:44%;">Alternatif Menu</th><th style="text-align:center;">SAW</th><th style="text-align:center;">WP</th><th style="text-align:center;">Rank</th></tr></thead>
+                <tbody id="scoreBody"></tbody>
+              </table>
+            </div>
+
+            <div class="card bordered" style="margin-bottom:24px;">
+              <div style="font-size:13.5px; font-weight:800;">Data Menu (edit untuk simulasi)</div>
+              <div style="font-size:10.5px; color:var(--ink-faint); margin-top:3px;">Sifat kriteria: C1 Cost · C2 Benefit · C3 Cost · C4 Benefit · C5 Cost · C6 Benefit · C7 Benefit. Ubah angka → ranking di atas terhitung ulang otomatis dan tersimpan di browser kamu.</div>
+              <div class="edit-scroll">
+                <table class="edit-table">
+                  <thead>
+                    <tr>
+                      <th style="text-align:left;">Nama Menu</th>
+                      <th>C1 Gula</th><th>C2 Serat</th><th>C3 Lmk.Jenuh</th><th>C4 Protein</th><th>C5 Harga</th><th>C6 Kalori</th><th>C7 Mg-Trp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="editBody"></tbody>
+                </table>
+              </div>
+              <div class="btn-row">
+                <button class="btn outline small" id="btnReset" style="flex:1;">Reset ke Data Excel</button>
+              </div>
+            </div>
+          </div>
+
+    <div style="padding-bottom:90px;"></div>
+    <div id="tabbar-mount"></div>
+  </div>
+
+  <script src="js/madm.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/tabbar.js"></script>
+  <script>
+    mountTabBar("Analysis");
+
+    const CRIT_SHORT = ["Gula", "Serat", "Lmk.Jenuh", "Protein", "Harga", "Kalori", "Tidur"];
+    const CX = 155, CY = 128, R = 90;
+
+    function pt(i, val, n) {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      return [CX + R * val * Math.cos(ang), CY + R * val * Math.sin(ang)];
+    }
+    function polyStr(vals) {
+      return vals.map((v, i) => pt(i, v, vals.length).join(",")).join(" ");
+    }
+    const svgns = "http://www.w3.org/2000/svg";
+    function el(tag, attrs) {
+      const e = document.createElementNS(svgns, tag);
+      Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+      return e;
+    }
+
+    function renderRadar(bestProfile, worstProfile) {
+      const svg = document.getElementById("radar");
+      svg.innerHTML = "";
+      [0.3, 0.6, 1].forEach((r) => {
+        svg.appendChild(el("polygon", { points: polyStr(CRIT_SHORT.map(() => r)), fill: "none", stroke: "#e7ebe7", "stroke-width": 1 }));
+      });
+      CRIT_SHORT.forEach((_, i) => {
+        const [x, y] = pt(i, 1, CRIT_SHORT.length);
+        svg.appendChild(el("line", { x1: CX, y1: CY, x2: x, y2: y, stroke: "#e7ebe7", "stroke-width": 1 }));
+      });
+      svg.appendChild(el("polygon", { points: polyStr(worstProfile), fill: "rgba(217,119,6,0.12)", stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+      svg.appendChild(el("polygon", { points: polyStr(bestProfile), fill: "rgba(26,122,76,0.18)", stroke: "#1a7a4c", "stroke-width": 2.5 }));
+      CRIT_SHORT.forEach((label, i) => {
+        const [x, y] = pt(i, 1.22, CRIT_SHORT.length);
+        const t = el("text", { x, y, "font-size": 10, "font-weight": 700, fill: "#5b6b62", "text-anchor": "middle", "dominant-baseline": "middle" });
+        t.textContent = label;
+        svg.appendChild(t);
+      });
+    }
+
+    function renderDerived(alts) {
+      const result = MADM.evaluate(alts);
+      const norm = MADM.normalizedProfile(alts);
+      const bestIdx = result.combined.findIndex((c) => c.sawRank === 1);
+      const worstIdx = result.combined.findIndex((c) => c.sawRank === alts.length);
+      renderRadar(norm[bestIdx].profile, norm[worstIdx].profile);
+      document.getElementById("legendBest").textContent = "Terbaik: " + alts[bestIdx].name;
+      document.getElementById("legendWorst").textContent = "Terendah: " + alts[worstIdx].name;
+
+      const tbody = document.getElementById("scoreBody");
+      tbody.innerHTML = "";
+      [...result.combined].sort((a, b) => a.sawRank - b.sawRank).forEach((m) => {
+        const tr = document.createElement("tr");
+        const gold = m.sawRank === 1 ? '<span class="rank-badge gold">1</span>' : `<span class="rank-badge">${m.sawRank}</span>`;
+        tr.innerHTML = `
+          <td style="font-weight:700;">${m.name}</td>
+          <td class="num ${m.sawRank === 1 ? "best" : ""}">${m.saw.toFixed(3)}</td>
+          <td class="num ${m.sawRank === 1 ? "best" : ""}">${m.wp.toFixed(3)}</td>
+          <td style="text-align:center;">${gold}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      const bestC = result.criteria.map((c, j) => ({ code: c.code, name: c.name, w: c.weight, best: alts[bestIdx].values[j], worst: alts[worstIdx].values[j], type: c.type }));
+      const topDiff = bestC.reduce((a, b) => (b.w > a.w ? b : a));
+      const better = topDiff.type === "benefit" ? topDiff.best > topDiff.worst : topDiff.best < topDiff.worst;
+      document.getElementById("insightText").textContent =
+        `${alts[bestIdx].name} unggul terutama pada ${topDiff.name} (bobot ${topDiff.w}) — ${better ? "lebih baik" : "lebih rendah"} dibanding ${alts[worstIdx].name}. Skor SAW ${result.combined[bestIdx].saw.toFixed(3)} vs ${result.combined[worstIdx].saw.toFixed(3)}.`;
+    }
+
+    function buildEditableTable(alts) {
+      const tbody = document.getElementById("editBody");
+      tbody.innerHTML = "";
+      alts.forEach((a, ai) => {
+        const tr = document.createElement("tr");
+        const nameTd = document.createElement("td");
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.value = a.name;
+        nameInput.dataset.alt = ai;
+        nameInput.dataset.field = "name";
+        nameTd.appendChild(nameInput);
+        tr.appendChild(nameTd);
+        a.values.forEach((v, ci) => {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "number";
+          input.step = "any";
+          input.value = v;
+          input.dataset.alt = ai;
+          input.dataset.crit = ci;
+          input.dataset.field = "value";
+          td.appendChild(input);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      tbody.addEventListener("input", onEditInput);
+    }
+
+    function readAltsFromTable() {
+      const rows = document.querySelectorAll("#editBody tr");
+      return Array.from(rows).map((tr) => {
+        const nameInput = tr.querySelector('input[data-field="name"]');
+        const valueInputs = tr.querySelectorAll('input[data-field="value"]');
+        return {
+          name: nameInput.value.trim() || "Menu",
+          values: Array.from(valueInputs).map((i) => Number(i.value) || 0),
+        };
+      });
+    }
+
+    let debounceTimer;
+    function onEditInput() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const alts = readAltsFromTable();
+        STORE.saveAlternatives(alts);
+        renderDerived(alts);
+      }, 150);
+    }
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      const alts = STORE.resetAlternatives();
+      buildEditableTable(alts);
+      renderDerived(alts);
+      STORE.showToast("Data direset ke Excel ✓");
+    });
+
+    const initialAlts = STORE.getAlternatives();
+    buildEditableTable(initialAlts);
+    renderDerived(initialAlts);
+  </script>
+</body>
+</html>

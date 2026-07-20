@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriKid — Detail Menu</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .stat-box { flex:1; border-radius:14px; padding:12px; text-align:center; }
+  .ing-row { display:flex; align-items:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px; }
+  .ing-check { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-right:12px; cursor:pointer; flex-shrink:0; }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div style="height:300px; background:linear-gradient(135deg,#dbe8cf,#b9d3a0); position:relative;">
+            <a class="icon-circle" href="home.html" style="position:absolute; top:20px; left:20px; background:rgba(255,255,255,0.9);" aria-label="Back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 4l-8 8 8 8" stroke="#1f2a24" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+            </a>
+            <div style="position:absolute; top:20px; right:20px; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.4-9.3-8.8C1.2 8 2.6 5 5.7 5c1.8 0 3 .9 3.8 2.1C10.3 5.9 11.5 5 13.3 5c3.1 0 4.5 3 3 6.2C19 15.6 12 20 12 20z" stroke="#1f2a24" stroke-width="1.8" fill="none"/></svg>
+            </div>
+            <div id="rankBadge" style="position:absolute; bottom:20px; left:20px; background:var(--gold); color:#fff; font-size:11px; font-weight:800; padding:6px 12px; border-radius:999px;">★ #1 RECOMMENDED</div>
+          </div>
+
+          <div style="padding:18px 20px;">
+            <div style="font-size:21px; font-weight:800;" id="menuName">Menu</div>
+            <div style="font-size:12.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5;" id="menuDesc"></div>
+
+            <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;" id="statRow"></div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-top:20px;">
+              <div style="font-size:15px; font-weight:800;">Bahan Utama</div>
+              <span style="font-size:11px; color:var(--ink-faint);">(ilustratif)</span>
+            </div>
+            <div style="margin-top:10px;" id="ingredientList"></div>
+
+            <div class="card bordered" style="margin-top:6px;">
+              <div style="font-size:12.5px; font-weight:800;">Kenapa direkomendasikan?</div>
+              <div style="font-size:11.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5;" id="whyText"></div>
+            </div>
+          </div>
+
+    <div style="padding-bottom:90px;"></div>
+    <div class="bottom-bar on-white">
+      <button class="btn" id="btnGenerate">🛒 Generate Daftar Belanja</button>
+    </div>
+  </div>
+
+  <script src="js/madm.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    const INGREDIENTS = {
+      "Menu Sehat Premium": [
+        { name: "Dada Ayam Fillet", w: "150g" },
+        { name: "Brokoli Segar", w: "100g" },
+        { name: "Quinoa", w: "50g" },
+        { name: "Wortel Baby", w: "50g" },
+      ],
+      "Menu Ekonomis Standar": [
+        { name: "Telur Ayam", w: "2 butir" },
+        { name: "Nasi Putih", w: "150g" },
+        { name: "Tahu Goreng", w: "80g" },
+        { name: "Sayur Bayam", w: "70g" },
+      ],
+      "Menu Nabati/Ikan": [
+        { name: "Fillet Ikan Kembung", w: "120g" },
+        { name: "Tempe", w: "80g" },
+        { name: "Nasi Merah", w: "120g" },
+        { name: "Kacang Panjang", w: "60g" },
+      ],
+    };
+    const GENERIC_INGREDIENTS = [
+      { name: "Sumber Protein Utama", w: "120g" },
+      { name: "Sumber Karbohidrat", w: "150g" },
+      { name: "Sayuran Pendamping", w: "80g" },
+    ];
+
+    const alts = STORE.getAlternatives();
+    const result = MADM.evaluate(alts);
+    const bestIdx = result.combined.findIndex((c) => c.sawRank === 1);
+    const bestAlt = alts[bestIdx];
+    const bestScore = result.combined[bestIdx];
+    const criteria = result.criteria;
+
+    document.getElementById("menuName").textContent = bestAlt.name;
+    document.getElementById("menuDesc").textContent =
+      `Menu peringkat #1 hasil kalkulasi SAW & WP dari ${alts.length} alternatif — cocok sebagai pilihan gizi seimbang hari ini.`;
+
+    const statDefs = [
+      { code: "C4", label: "Protein", unit: "g", color: "var(--blue)", bg: "var(--blue-tint)" },
+      { code: "C6", label: "Kalori", unit: "kkal", color: "var(--amber)", bg: "var(--amber-tint)" },
+      { code: "C1", label: "Gula", unit: "g", color: "#e0703a", bg: "#fde8de" },
+      { code: "C2", label: "Serat", unit: "g", color: "var(--green)", bg: "var(--green-tint)" },
+    ];
+    const statRow = document.getElementById("statRow");
+    statDefs.forEach((sd) => {
+      const j = criteria.findIndex((c) => c.code === sd.code);
+      const val = bestAlt.values[j];
+      const box = document.createElement("div");
+      box.className = "stat-box";
+      box.style.background = sd.bg;
+      box.style.minWidth = "70px";
+      box.innerHTML = `<div style="font-size:18px; font-weight:800; color:${sd.color};">${val}${sd.unit}</div><div style="font-size:10.5px; color:var(--ink-soft); margin-top:2px;">${sd.label}</div>`;
+      statRow.appendChild(box);
+    });
+
+    const ingredients = INGREDIENTS[bestAlt.name] || GENERIC_INGREDIENTS;
+    const listEl = document.getElementById("ingredientList");
+    ingredients.forEach((ing, i) => {
+      const row = document.createElement("div");
+      row.className = "ing-row";
+      row.innerHTML = `
+        <div class="ing-check" data-checked="${i < 2}" style="background:${i < 2 ? "var(--green)" : "#fff"}; border:${i < 2 ? "none" : "1.5px solid var(--line)"};">
+          ${i < 2 ? '<span style="color:#fff; font-size:12px;">✓</span>' : ""}
+        </div>
+        <span class="flex1" style="font-size:13.5px;">${ing.name}</span>
+        <span style="font-size:12px; color:var(--ink-faint);">${ing.w}</span>`;
+      row.querySelector(".ing-check").addEventListener("click", function () {
+        const checked = this.dataset.checked === "true";
+        this.dataset.checked = String(!checked);
+        this.style.background = !checked ? "var(--green)" : "#fff";
+        this.style.border = !checked ? "none" : "1.5px solid var(--line)";
+        this.innerHTML = !checked ? '<span style="color:#fff; font-size:12px;">✓</span>' : "";
+      });
+      listEl.appendChild(row);
+    });
+
+    const topCrit = criteria.reduce((a, b) => (b.weight > a.weight ? b : a));
+    const jTop = criteria.indexOf(topCrit);
+    document.getElementById("whyText").textContent =
+      `${bestAlt.name} meraih skor SAW ${bestScore.saw.toFixed(3)} dan WP ${bestScore.wp.toFixed(3)} — tertinggi dari ${alts.length} alternatif. ` +
+      `Kriteria berbobot terbesar, ${topCrit.name} (bobot ${topCrit.weight}), bernilai ${bestAlt.values[jTop]} ${topCrit.unit} pada menu ini.`;
+
+    document.getElementById("btnGenerate").addEventListener("click", () => {
+      ingredients.forEach((ing) => STORE.addToCart({ name: ing.name, w: ing.w, menu: bestAlt.name }));
+      STORE.showToast("Ditambahkan ke Daftar Belanja ✓");
+      setTimeout(() => { window.location.href = "belanja.html"; }, 700);
+    });
+  </script>
+</body>
+</html>

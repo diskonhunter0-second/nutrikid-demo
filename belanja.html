@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriKid — Daftar Belanja</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .group-head { display:flex; align-items:center; gap:10px; margin-top:18px; }
+  .group-swatch { width:40px; height:40px; border-radius:10px; flex-shrink:0; }
+  .item-row { display:flex; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line); gap:10px; }
+  .item-row:last-child { border-bottom:none; }
+  .rm-btn { border:none; background:none; color:var(--ink-faint); font-size:16px; cursor:pointer; line-height:1; padding:2px 6px; }
+  .add-form { display:flex; gap:8px; margin-top:12px; }
+  .add-form input { flex:1; height:40px; border:1px solid var(--line); border-radius:10px; padding:0 10px; font-size:12.5px; }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div style="padding:20px 20px 0; display:flex; align-items:center; gap:14px;">
+            <a class="icon-circle" href="detail.html" aria-label="Back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 4l-8 8 8 8" stroke="#1f2a24" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+            </a>
+            <span style="font-size:16px; font-weight:800; color:var(--green); flex:1;">Daftar Belanja</span>
+            <div class="avatar"></div>
+          </div>
+
+          <div style="padding:16px 20px 0;">
+            <div style="height:46px; border-radius:999px; background:#fff; border:1px solid var(--line); display:flex; align-items:center; padding:0 16px; gap:10px;">
+              <span style="color:var(--ink-faint);">🔍</span>
+              <span style="font-size:13px; color:var(--ink-faint);">Cari bahan...</span>
+            </div>
+
+            <div id="groupsWrap"></div>
+
+            <div class="card bordered">
+              <div style="font-size:13px; font-weight:700; margin-bottom:8px;">+ Tambah Bahan Manual</div>
+              <div class="add-form">
+                <input type="text" id="newItemName" placeholder="Nama bahan" />
+                <input type="text" id="newItemW" placeholder="Jumlah (mis. 100g)" style="max-width:110px;" />
+              </div>
+              <button class="btn small" id="btnAddItem" style="margin-top:10px;">Tambah</button>
+            </div>
+
+            <div style="background:#eef1ee; border-radius:14px; padding:14px; margin-top:18px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span style="font-size:13px;">Estimasi Total</span>
+                <div style="font-size:10.5px; color:var(--ink-faint); margin-top:3px;">ⓘ Harga ilustratif, dapat berubah sewaktu-waktu</div>
+              </div>
+              <span style="font-size:18px; font-weight:800; color:var(--green);" id="totalPrice">Rp 0</span>
+            </div>
+          </div>
+
+    <div style="padding-bottom:90px;"></div>
+    <div class="bottom-bar">
+      <button class="btn" id="btnShare">📤 Bagikan Daftar</button>
+    </div>
+  </div>
+
+  <script src="js/madm.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    const PRICE_MAP = {
+      "Dada Ayam Fillet": 22000, "Brokoli Segar": 9000, "Quinoa": 35000, "Wortel Baby": 8000,
+      "Telur Ayam": 4000, "Nasi Putih": 3000, "Tahu Goreng": 5000, "Sayur Bayam": 5000,
+      "Fillet Ikan Kembung": 18000, "Tempe": 4000, "Nasi Merah": 6000, "Kacang Panjang": 6000,
+      "Sumber Protein Utama": 20000, "Sumber Karbohidrat": 8000, "Sayuran Pendamping": 7000,
+    };
+    const priceOf = (name) => PRICE_MAP[name] ?? 8000;
+
+    function render() {
+      const cart = STORE.getCart();
+      const wrap = document.getElementById("groupsWrap");
+      wrap.innerHTML = "";
+
+      if (cart.length === 0) {
+        wrap.innerHTML = `<div style="text-align:center; padding:30px 10px; color:var(--ink-faint); font-size:12.5px;">
+          Keranjang masih kosong.<br/>Buka <a href="detail.html" style="color:var(--green); font-weight:700;">Detail Menu</a> lalu klik "Generate Daftar Belanja".
+        </div>`;
+        document.getElementById("totalPrice").textContent = "Rp 0";
+        return;
+      }
+
+      const groups = {};
+      cart.forEach((item) => {
+        const key = item.menu || "Bahan Lainnya";
+        (groups[key] = groups[key] || []).push(item);
+      });
+
+      let total = 0;
+      Object.entries(groups).forEach(([menu, items]) => {
+        const head = document.createElement("div");
+        head.className = "group-head";
+        head.innerHTML = `
+          <div class="group-swatch" style="background:#8a5a2b;"></div>
+          <div><div style="font-size:13px; font-weight:800;">${menu}</div><div style="font-size:11px; color:var(--ink-faint);">${items.length} bahan</div></div>`;
+        wrap.appendChild(head);
+
+        const box = document.createElement("div");
+        box.style.cssText = "background:#fff; border:1px solid var(--line); border-radius:14px; margin-top:10px; overflow:hidden;";
+        items.forEach((it) => {
+          const price = priceOf(it.name) * (it.qty || 1);
+          total += price;
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.innerHTML = `
+            <div style="width:18px; height:18px; border-radius:50%; border:1.5px solid var(--line); flex-shrink:0;"></div>
+            <span class="flex1" style="font-size:13px;">${it.name}${it.qty > 1 ? ` ×${it.qty}` : ""}</span>
+            <span style="font-size:11.5px; color:var(--ink-faint); background:#f1f3f1; padding:3px 10px; border-radius:999px;">${it.w || ""}</span>
+            <button class="rm-btn" title="Hapus" data-name="${it.name}">×</button>`;
+          row.querySelector(".rm-btn").addEventListener("click", () => {
+            STORE.removeFromCart(it.name);
+            render();
+          });
+          box.appendChild(row);
+        });
+        wrap.appendChild(box);
+      });
+
+      document.getElementById("totalPrice").textContent = "Rp " + total.toLocaleString("id-ID");
+    }
+
+    document.getElementById("btnAddItem").addEventListener("click", () => {
+      const nameEl = document.getElementById("newItemName");
+      const wEl = document.getElementById("newItemW");
+      const name = nameEl.value.trim();
+      if (!name) return;
+      STORE.addToCart({ name, w: wEl.value.trim() || "1 pcs" });
+      nameEl.value = "";
+      wEl.value = "";
+      render();
+      STORE.showToast("Bahan ditambahkan ✓");
+    });
+
+    document.getElementById("btnShare").addEventListener("click", async () => {
+      const cart = STORE.getCart();
+      const text = "Daftar Belanja NutriKid:\n" + cart.map((c) => `- ${c.name} (${c.w || ""})`).join("\n");
+      if (navigator.share) {
+        try { await navigator.share({ title: "Daftar Belanja NutriKid", text }); return; } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        STORE.showToast("Daftar disalin ke clipboard ✓");
+      } catch (e) {
+        STORE.showToast("Gagal menyalin — coba manual");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

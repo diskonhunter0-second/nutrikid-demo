@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriKid — Rekomendasi Harian</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="status-bar"><span>9:41</span><span style="letter-spacing:1px">•••</span></div>
+
+          <div style="padding:8px 20px 0; display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar"></div>
+              <div>
+                <div style="font-size:17px; font-weight:800; color:var(--green);">NutriKid</div>
+                <div style="font-size:11.5px; color:var(--ink-faint);" id="greetLine">Hello!</div>
+              </div>
+            </div>
+            <a class="icon-circle" href="riwayat.html" aria-label="Notifications">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3a5 5 0 00-5 5v3.6c0 .8-.3 1.6-.9 2.2L4 16h16l-2.1-2.2a3 3 0 01-.9-2.2V8a5 5 0 00-5-5z" stroke="#1f2a24" stroke-width="1.8" fill="none"/></svg>
+            </a>
+          </div>
+
+          <div style="margin:16px 20px 0; background:linear-gradient(135deg,#eef6ef,#f7fbf3); border-radius:20px; padding:18px; border:1px solid var(--line);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-size:15px; font-weight:800;">Daily Goal</div>
+                <div style="font-size:11.5px; color:var(--ink-soft); margin-top:2px;">Recommended intake</div>
+              </div>
+              <div id="bmiBadge" style="font-size:10.5px; font-weight:700; color:var(--green); background:#fff; padding:5px 10px; border-radius:999px;">✓ BMI Normal</div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:16px; margin-top:10px;">
+              <div><span style="font-size:34px; font-weight:800; color:var(--green);" id="kcalNum">0</span><span style="font-size:13px; color:var(--ink-soft); margin-left:4px;">KCAL</span></div>
+              <svg width="80" height="80" viewBox="0 0 100 100" style="margin-left:auto;">
+                <circle cx="50" cy="50" r="46" stroke="#e2ece3" stroke-width="9" fill="none"/>
+                <circle id="kcalRing" cx="50" cy="50" r="46" stroke="#1a7a4c" stroke-width="9" fill="none" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              </svg>
+            </div>
+
+            <div style="display:flex; gap:14px; margin-top:14px;">
+              <div class="flex1">
+                <div style="font-size:9.5px; font-weight:700; color:var(--ink-faint); display:flex; justify-content:space-between;"><span>PROTEIN</span><span id="mProtein">0g</span></div>
+                <div style="height:5px; border-radius:3px; background:#e2ece3; margin-top:5px; overflow:hidden;"><div style="width:70%; height:100%; background:var(--green);"></div></div>
+              </div>
+              <div class="flex1">
+                <div style="font-size:9.5px; font-weight:700; color:var(--ink-faint); display:flex; justify-content:space-between;"><span>CARBS</span><span id="mCarbs">0g</span></div>
+                <div style="height:5px; border-radius:3px; background:#e2ece3; margin-top:5px; overflow:hidden;"><div style="width:90%; height:100%; background:var(--amber);"></div></div>
+              </div>
+              <div class="flex1">
+                <div style="font-size:9.5px; font-weight:700; color:var(--ink-faint); display:flex; justify-content:space-between;"><span>FATS</span><span id="mFat">0g</span></div>
+                <div style="height:5px; border-radius:3px; background:#e2ece3; margin-top:5px; overflow:hidden;"><div style="width:40%; height:100%; background:#e8b93f;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin:12px 20px 0; background:var(--amber-tint); border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:10px;">
+            <span style="font-size:16px;">🔶</span>
+            <div>
+              <div style="font-size:9.5px; font-weight:800; color:var(--amber); letter-spacing:0.5px;">TODAY'S FOCUS</div>
+              <div style="font-size:12.5px; font-weight:700;" id="focusLine">High Fiber for Digestion</div>
+            </div>
+          </div>
+
+          <div style="margin:16px 20px 0;">
+            <div style="font-size:14px; font-weight:800; margin-bottom:8px;">Quick Actions</div>
+            <a href="belanja.html" style="text-decoration:none; color:inherit; background:#fff; border-radius:14px; padding:12px 14px; display:flex; align-items:center; gap:12px; border:1px solid var(--line);">
+              <div style="width:36px; height:36px; border-radius:10px; background:#f8dfa0; display:flex; align-items:center; justify-content:center;">🛒</div>
+              <div class="flex1">
+                <div style="font-size:12.5px; font-weight:700;">Daftar Belanja</div>
+                <div style="font-size:10.5px; color:var(--ink-faint);">Bahan untuk Weekly Meal Plan</div>
+              </div>
+              <span style="color:var(--ink-faint);">›</span>
+            </a>
+          </div>
+
+          <div style="margin:14px 20px 110px;">
+            <div style="font-size:14px; font-weight:800; margin-bottom:8px;">Rekomendasi Menu Hari Ini</div>
+            <div id="menuList"></div>
+          </div>
+
+    <div id="tabbar-mount"></div>
+  </div>
+
+  <script src="js/madm.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/tabbar.js"></script>
+  <script>
+    mountTabBar("Home");
+
+    const profile = STORE.getProfile();
+    const targets = STORE.computeNutritionTargets(profile);
+    document.getElementById("greetLine").textContent = `Hello, parent of ${profile.name}!`;
+    document.getElementById("kcalNum").textContent = targets.kcal.toLocaleString("id-ID");
+    document.getElementById("mProtein").textContent = targets.protein + "g";
+    document.getElementById("mCarbs").textContent = targets.carbs + "g";
+    document.getElementById("mFat").textContent = targets.fat + "g";
+    document.getElementById("bmiBadge").textContent = "✓ BMI " + targets.bmiLabel;
+    document.getElementById("focusLine").textContent =
+      profile.allergies.length ? `Hindari: ${profile.allergies.join(", ")}` : "High Fiber for Digestion";
+
+    const R = 46, C = 2 * Math.PI * R;
+    const ring = document.getElementById("kcalRing");
+    ring.setAttribute("stroke-dasharray", C);
+    const pct = Math.min(targets.kcal / 1800, 1);
+    ring.setAttribute("stroke-dashoffset", C * (1 - pct));
+
+    const evalResult = MADM.evaluate(STORE.getAlternatives());
+    const rows = [...evalResult.combined].sort((a, b) => a.sawRank - b.sawRank);
+    const listEl = document.getElementById("menuList");
+    rows.forEach((m) => {
+      const best = m.sawRank === 1;
+      const div = document.createElement("div");
+      div.style.cssText = `background:${best ? "var(--green-tint)" : "#fff"}; border:${best ? "1.5px solid var(--green)" : "1px solid var(--line)"}; border-radius:14px; padding:12px; margin-bottom:10px; display:flex; gap:12px;`;
+      div.innerHTML = `
+        <div style="width:52px; height:52px; border-radius:10px; background:#e7ded0; flex-shrink:0;"></div>
+        <div class="flex1">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <span style="font-size:12.5px; font-weight:700;">${m.name}</span>
+            <span style="font-size:10.5px; font-weight:800; color:${best ? "#fff" : "var(--amber)"}; background:${best ? "var(--green)" : "var(--amber-tint)"}; padding:2px 8px; border-radius:999px;">${m.saw.toFixed(3)}</span>
+          </div>
+          <div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">SAW rank #${m.sawRank} · WP rank #${m.wpRank}</div>
+          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
+            ${best ? '<span style="font-size:9.5px; color:var(--ink-soft); background:#f1f3f1; padding:2px 8px; border-radius:999px;">Best Choice</span>' : ""}
+            <a href="detail.html" style="font-size:9.5px; color:var(--green); font-weight:700; margin-left:auto; text-decoration:none;">LIHAT DETAIL ›</a>
+          </div>
+        </div>`;
+      listEl.appendChild(div);
+    });
+  </script>
+</body>
+</html>

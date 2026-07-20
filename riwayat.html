@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriKid — Riwayat Nutrisi</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .bar-track { width:100%; height:100px; display:flex; align-items:flex-end; background:#f1f3f1; border-radius:6px; overflow:hidden; }
+  .bar-fill { width:100%; border-radius:6px; transform-origin:bottom; transform:scaleY(0); animation:growBar 0.7s ease forwards; }
+  @keyframes growBar { to { transform: scaleY(1); } }
+  .check-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; opacity:0; animation:fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn { to { opacity:1; } }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="status-bar"><span>9:41</span><span style="letter-spacing:1px">•••</span></div>
+
+          <div style="padding:2px 20px 0 20px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar"></div>
+              <span style="font-size:19px; font-weight:800;">NutriKid</span>
+            </div>
+            <div style="font-size:20px; font-weight:800; margin-top:16px;">History</div>
+
+            <div style="display:flex; background:#eef1ee; border-radius:999px; padding:4px; margin-top:14px;">
+              <div style="flex:1; text-align:center; padding:10px 0; border-radius:999px; background:var(--green); color:#fff; font-size:13px; font-weight:700;">Energi</div>
+              <div style="flex:1; text-align:center; padding:10px 0; font-size:13px; color:var(--ink-soft);">Makro</div>
+            </div>
+
+            <div class="card bordered">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:14px; font-weight:800;">Asupan Mingguan</span>
+                <span style="font-size:11.5px; color:var(--ink-faint);">Minggu Ini ⌄</span>
+              </div>
+              <div style="display:flex; align-items:flex-end; gap:10px; height:100px; margin-top:18px;" id="barChart"></div>
+              <div style="display:flex; justify-content:space-between; margin-top:14px; padding-top:14px; border-top:1px solid var(--line);">
+                <div>
+                  <div style="font-size:11px; color:var(--ink-faint);">Rata-rata</div>
+                  <div style="font-size:16px; font-weight:800; color:var(--green);">1,450 <span style="font-size:11px; font-weight:500;">kkal</span></div>
+                </div>
+                <div>
+                  <div style="font-size:11px; color:var(--ink-faint);">Target</div>
+                  <div style="font-size:16px; font-weight:800;" id="targetKcal">1,600 <span style="font-size:11px; font-weight:500;">kkal</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-top:14px;">
+              <div class="flex1" style="background:var(--green-tint); border-radius:14px; padding:14px;">
+                <div style="font-size:11px; color:var(--green-deep); font-weight:700;">⚖ Berat</div>
+                <div style="font-size:20px; font-weight:800; margin-top:6px;"><span id="statWeight">18.5</span> <span style="font-size:12px;">kg</span></div>
+                <div style="font-size:10.5px; color:var(--green); margin-top:2px;">↗ dari profil tersimpan</div>
+              </div>
+              <div class="flex1" style="background:var(--amber-tint); border-radius:14px; padding:14px;">
+                <div style="font-size:11px; color:var(--amber); font-weight:700;">📏 Tinggi</div>
+                <div style="font-size:20px; font-weight:800; margin-top:6px;"><span id="statHeight">105</span> <span style="font-size:12px;">cm</span></div>
+                <div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">— dari profil tersimpan</div>
+              </div>
+            </div>
+
+            <div class="card bordered" style="margin-bottom:110px;">
+              <div style="font-size:14px; font-weight:800; margin-bottom:10px;">Target Gizi Tercapai</div>
+              <div id="checkList"></div>
+            </div>
+          </div>
+
+    <div id="tabbar-mount"></div>
+  </div>
+
+  <script src="js/madm.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/tabbar.js"></script>
+  <script>
+    mountTabBar("History");
+
+    const profile = STORE.getProfile();
+    document.getElementById("statWeight").textContent = profile.weight;
+    document.getElementById("statHeight").textContent = profile.height;
+
+    const targets = STORE.computeNutritionTargets(profile);
+    document.getElementById("targetKcal").innerHTML = targets.kcal.toLocaleString("id-ID") + ' <span style="font-size:11px; font-weight:500;">kkal</span>';
+
+    const bars = STORE.getHistory();
+    const chart = document.getElementById("barChart");
+    bars.forEach((b, i) => {
+      const col = document.createElement("div");
+      col.style.cssText = "flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;";
+      col.innerHTML = `
+        <div class="bar-track">
+          <div class="bar-fill" style="height:${b.kcal * 100}%; background:${b.d === "Kam" ? "var(--green-deep)" : "var(--green)"}; opacity:${b.d === "Kam" ? 1 : 0.75}; animation-delay:${i * 0.06}s;"></div>
+        </div>
+        <span style="font-size:10px; color:var(--ink-faint);">${b.d}</span>`;
+      chart.appendChild(col);
+    });
+
+    const checks = [
+      { t: "Protein harian terpenuhi", on: true },
+      { t: "Konsumsi sayur & buah", on: true },
+      { t: "Minum air 1.5L", on: false },
+    ];
+    const listEl = document.getElementById("checkList");
+    checks.forEach((it, i) => {
+      const row = document.createElement("div");
+      row.className = "check-row";
+      row.style.animationDelay = `${0.15 + i * 0.1}s`;
+      row.innerHTML = `
+        <div style="width:18px; height:18px; border-radius:5px; background:${it.on ? "var(--green)" : "#fff"}; border:${it.on ? "none" : "1.5px solid var(--line)"}; display:flex; align-items:center; justify-content:center;">
+          ${it.on ? '<span style="color:#fff; font-size:11px;">✓</span>' : ""}
+        </div>
+        <span style="font-size:13px;">${it.t}</span>`;
+      listEl.appendChild(row);
+    });
+  </script>
+</body>
+</html>

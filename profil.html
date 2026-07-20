@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriKid — Profil Anak</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="status-bar"><span>9:41</span><span style="letter-spacing:1px">•••</span></div>
+
+          <div style="padding:12px 20px 0; display:flex; align-items:center; gap:14px;">
+            <a class="icon-circle" href="index.html" aria-label="Back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 4l-8 8 8 8" stroke="#1f2a24" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+            </a>
+            <span style="font-size:17px; font-weight:700;">Child Profile</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:center; margin-top:14px;">
+            <div style="width:68px; height:68px; border-radius:50%; background:var(--green-tint); display:flex; align-items:center; justify-content:center;">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="9" r="4" stroke="#0f5c37" stroke-width="2" fill="none"/>
+                <path d="M5 20c1.5-4 4.5-6 7-6s5.5 2 7 6" stroke="#0f5c37" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span style="font-size:12px; color:var(--ink-faint); margin-top:8px;">Add photo (Optional)</span>
+          </div>
+
+          <div style="padding:0 20px 170px;">
+            <div class="card">
+              <div class="h-title">Basic Details</div>
+              <div class="label-sm">Child's Name</div>
+              <input class="field" id="fName" type="text" placeholder="e.g., Emma" />
+
+              <div class="row-gap" style="margin-top:14px;">
+                <div class="flex1">
+                  <div class="label-sm">Age</div>
+                  <input class="field on-white" id="fAge" type="number" min="1" max="12" style="justify-content:space-between;" />
+                </div>
+                <div class="flex1">
+                  <div class="label-sm">Gender</div>
+                  <div class="seg-toggle" id="genderToggle">
+                    <button type="button" data-val="Boy">Boy</button>
+                    <button type="button" data-val="Girl">Girl</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card tint-green">
+              <div class="h-title deep">Measurements</div>
+              <div class="row-gap">
+                <div class="flex1">
+                  <div class="label-sm">Weight (kg)</div>
+                  <input class="field on-white" id="fWeight" type="number" step="0.1" />
+                </div>
+                <div class="flex1">
+                  <div class="label-sm">Height (cm)</div>
+                  <input class="field on-white" id="fHeight" type="number" step="0.5" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card tint-amber">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 4a2 2 0 100 4 2 2 0 000-4zM8 20l3-7 2 2 4-6M6 12l3 2" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                <span style="font-size:15px; font-weight:700; color:var(--amber);">Activity Level</span>
+              </div>
+              <div id="activityGroup">
+                <button type="button" class="radio-opt" data-val="sed">
+                  <span class="radio-dot"><span class="radio-dot-inner" style="display:none"></span></span>
+                  <span><div class="radio-title">Sedentary</div><div class="radio-desc">Little to no daily exercise</div></span>
+                </button>
+                <button type="button" class="radio-opt" data-val="mod">
+                  <span class="radio-dot"><span class="radio-dot-inner" style="display:none"></span></span>
+                  <span><div class="radio-title">Moderate</div><div class="radio-desc">Active play 1-2 hours/day</div></span>
+                </button>
+                <button type="button" class="radio-opt" data-val="high">
+                  <span class="radio-dot"><span class="radio-dot-inner" style="display:none"></span></span>
+                  <span><div class="radio-title">Highly Active</div><div class="radio-desc">Sports or intense play daily</div></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l9 17H3z" stroke="#e5544c" stroke-width="2" stroke-linejoin="round" fill="none"/><path d="M12 9v4M12 16h.01" stroke="#e5544c" stroke-width="2" stroke-linecap="round"/></svg>
+                <span style="font-size:15px; font-weight:700;">Allergies &amp; Restrictions</span>
+              </div>
+              <div id="allergyChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+            </div>
+          </div>
+
+    <div class="bottom-bar above-tab">
+      <button class="btn" id="btnSave">Save Profile →</button>
+    </div>
+    <div id="tabbar-mount"></div>
+  </div>
+
+  <script src="js/madm.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/tabbar.js"></script>
+  <script>
+    mountTabBar("Profile");
+
+    const profile = STORE.getProfile();
+
+    document.getElementById("fName").value = profile.name;
+    document.getElementById("fAge").value = profile.age;
+    document.getElementById("fWeight").value = profile.weight;
+    document.getElementById("fHeight").value = profile.height;
+
+    let gender = profile.gender;
+    let activity = profile.activity;
+    let allergies = [...profile.allergies];
+
+    function paintGender() {
+      document.querySelectorAll("#genderToggle button").forEach((b) => {
+        b.classList.toggle("on", b.dataset.val === gender);
+      });
+    }
+    function paintActivity() {
+      document.querySelectorAll("#activityGroup .radio-opt").forEach((b) => {
+        const on = b.dataset.val === activity;
+        b.classList.toggle("on", on);
+        b.querySelector(".radio-dot-inner").style.display = on ? "block" : "none";
+      });
+    }
+    function paintAllergies() {
+      const wrap = document.getElementById("allergyChips");
+      wrap.innerHTML = "";
+      allergies.forEach((name) => {
+        const chip = document.createElement("span");
+        chip.className = "chip removable";
+        chip.innerHTML = `${name} <span>×</span>`;
+        chip.title = "Klik untuk hapus";
+        chip.addEventListener("click", () => {
+          allergies = allergies.filter((a) => a !== name);
+          paintAllergies();
+        });
+        wrap.appendChild(chip);
+      });
+      const addChip = document.createElement("span");
+      addChip.className = "chip dashed";
+      addChip.textContent = "+ Add Other";
+      addChip.addEventListener("click", () => {
+        const val = prompt("Tambah alergi / pantangan makanan:");
+        if (val && val.trim() && !allergies.includes(val.trim())) {
+          allergies.push(val.trim());
+          paintAllergies();
+        }
+      });
+      wrap.appendChild(addChip);
+    }
+
+    document.getElementById("genderToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      gender = btn.dataset.val;
+      paintGender();
+    });
+    document.getElementById("activityGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".radio-opt");
+      if (!btn) return;
+      activity = btn.dataset.val;
+      paintActivity();
+    });
+
+    paintGender();
+    paintActivity();
+    paintAllergies();
+
+    document.getElementById("btnSave").addEventListener("click", () => {
+      const updated = {
+        name: document.getElementById("fName").value.trim() || "Anak",
+        age: Number(document.getElementById("fAge").value) || 1,
+        gender,
+        weight: Number(document.getElementById("fWeight").value) || 1,
+        height: Number(document.getElementById("fHeight").value) || 1,
+        activity,
+        allergies,
+      };
+      STORE.saveProfile(updated);
+      STORE.showToast("Profil disimpan ✓");
+      setTimeout(() => { window.location.href = "home.html"; }, 700);
+    });
+  </script>
+</body>
+</html>
